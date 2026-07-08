@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bilancio Familiare</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="logo">€</span>
+      <div>
+        <h1>Bilancio Familiare</h1>
+        <p class="subtitle">Tieni sotto controllo conti, carte e spese</p>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-view="dashboard">Riepilogo</button>
+      <button class="tab" data-view="accounts">Conti e carte</button>
+      <button class="tab" data-view="transactions">Movimenti</button>
+      <button class="tab" data-view="import">Importa</button>
+    </nav>
+  </header>
+
+  <main id="app">
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="cards">
+        <div class="card highlight">
+          <span class="card-label">Patrimonio totale</span>
+          <span class="card-value" id="stat-total">€ 0,00</span>
+          <span class="card-hint" id="stat-total-hint">Somma di tutti i conti e le carte</span>
+        </div>
+        <div class="card">
+          <span class="card-label">Entrate del mese</span>
+          <span class="card-value positive" id="stat-income">€ 0,00</span>
+          <span class="card-hint" id="stat-month-label"></span>
+        </div>
+        <div class="card">
+          <span class="card-label">Uscite del mese</span>
+          <span class="card-value negative" id="stat-expense">€ 0,00</span>
+          <span class="card-hint">Spese registrate nel mese corrente</span>
+        </div>
+        <div class="card">
+          <span class="card-label">Saldo del mese</span>
+          <span class="card-value" id="stat-net">€ 0,00</span>
+          <span class="card-hint">Differenza tra entrate e uscite</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Spese per categoria <small id="cat-month"></small></h2>
+          <div id="category-chart" class="cat-chart">
+            <p class="empty">Nessuna spesa registrata questo mese.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Saldo dei conti</h2>
+          <div id="accounts-summary" class="accounts-summary">
+            <p class="empty">Nessun conto aggiunto. Vai su "Conti e carte".</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Ultimi movimenti</h2>
+        <div id="recent-transactions">
+          <p class="empty">Nessun movimento registrato.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCOUNTS -->
+    <section id="view-accounts" class="view">
+      <div class="section-head">
+        <h2>Conti e carte</h2>
+        <button class="btn primary" id="btn-add-account">+ Aggiungi conto</button>
+      </div>
+      <div id="accounts-list" class="accounts-list">
+        <p class="empty">Nessun conto aggiunto. Aggiungi il tuo primo conto corrente, carta o portafoglio contanti.</p>
+      </div>
+    </section>
+
+    <!-- TRANSACTIONS -->
+    <section id="view-transactions" class="view">
+      <div class="section-head">
+        <h2>Movimenti</h2>
+        <button class="btn primary" id="btn-add-transaction">+ Aggiungi movimento</button>
+      </div>
+      <div class="filters">
+        <select id="filter-account"><option value="">Tutti i conti</option></select>
+        <select id="filter-category"><option value="">Tutte le categorie</option></select>
+        <select id="filter-type">
+          <option value="">Entrate e uscite</option>
+          <option value="income">Solo entrate</option>
+          <option value="expense">Solo uscite</option>
+        </select>
+        <input type="search" id="filter-search" placeholder="Cerca descrizione...">
+      </div>
+      <div id="transactions-list">
+        <p class="empty">Nessun movimento registrato.</p>
+      </div>
+    </section>
+
+    <!-- IMPORT -->
+    <section id="view-import" class="view">
+      <div class="section-head">
+        <h2>Importa movimenti da file CSV</h2>
+      </div>
+      <div class="panel">
+        <p>Esporta i movimenti dalla tua banca o carta di credito in formato CSV, poi caricalo qui.
+           Potrai scegliere quale colonna corrisponde a data, descrizione e importo.</p>
+        <div class="import-controls">
+          <label class="field">
+            <span>Conto di destinazione</span>
+            <select id="import-account"></select>
+          </label>
+          <label class="field">
+            <span>File CSV</span>
+            <input type="file" id="import-file" accept=".csv,text/csv">
+          </label>
+        </div>
+        <div id="import-mapping" class="hidden">
+          <h3>Abbina le colonne</h3>
+          <div class="import-controls">
+            <label class="field"><span>Data</span><select id="map-date"></select></label>
+            <label class="field"><span>Descrizione</span><select id="map-desc"></select></label>
+            <label class="field"><span>Importo</span><select id="map-amount"></select></label>
+            <label class="field">
+              <span>Segno importi</span>
+              <select id="map-sign">
+                <option value="auto">Automatico (+ entrate / - uscite)</option>
+                <option value="expense">Tutte uscite (spese)</option>
+                <option value="income">Tutte entrate</option>
+              </select>
+            </label>
+          </div>
+          <div id="import-preview" class="import-preview"></div>
+          <button class="btn primary" id="btn-confirm-import">Importa i movimenti</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title">Titolo</h3>
+        <button class="modal-close" id="modal-close">&times;</button>
+      </div>
+      <form id="modal-form" class="modal-body"></form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/csv.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
